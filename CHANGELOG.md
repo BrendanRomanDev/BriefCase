@@ -1,5 +1,15 @@
 # BriefCase Changelog
 
+## Chrome extension 0.15.0: localhost-only hardening for IT review — 2026-12-18
+
+Thriveworks locked down Chrome extensions, so BriefCase needs IT approval. A shell-only copy of `extension/` (no sidecar, no Kit) was pushed to the private `thriveworks/thriveworks-extension` repo under `briefcase/` with a reviewer-facing README. Before sharing, the extension was tightened so "it only talks to 127.0.0.1" is literally true:
+
+- **Favicon via Chrome's local cache.** The side panel was loading favicons from `google.com/s2/favicons`, which leaked each captured page's domain to Google. Now uses `chrome-extension://<id>/_favicon/` (new `favicon` permission, no install warning).
+- **Loopback-only sidecar URL.** New `extension/config.js` (shared by the service worker via `importScripts` and the options page via `<script>`) owns `DEFAULT_SIDECAR_URL`, `isLoopbackSidecarUrl`, `getSidecarConfig` and `saveSidecarConfig`. Non-loopback URLs are rejected on save and ignored on read.
+- **Token moved to `chrome.storage.local`.** Was in `chrome.storage.sync` (synced to the Google account). `config.js` migrates the old value on first read and deletes it from sync.
+- **"Draft now" removed.** Button, ⌘D shortcut, drafted-reply box, `postDraft` and the `DRAFT_REPLY` handler are gone (it was unused; replies get pulled from the terminal instead). The sidecar `/draft` endpoint still exists but has no caller. The "Draft a reply" Kit action flag stays.
+- Meeting-attendees placeholder no longer uses real coworker emails.
+
 ## Quarterly accomplishments log — 2026-07-29
 
 The transcript-sync sub-agent now accrues a quarter-by-quarter **wins log** as it runs, so Brendan can look back at each quarter and point to tangible needles moved — pod and personal — with links.

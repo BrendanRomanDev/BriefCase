@@ -165,7 +165,7 @@ button {
   background: var(--accent);
   color: var(--bg);
 }
-#clear, #draft-now {
+#clear {
   background: var(--pane);
   color: var(--ink);
   border: 1px solid var(--border);
@@ -307,50 +307,3 @@ button:disabled {
   outline-offset: -1px;
 }
 
-.draft-result {
-  margin-top: 4px;
-  padding: 12px;
-  border: 1px solid var(--border);
-  border-radius: 6px;
-  background: var(--pane);
-}
-.draft-result .draft-header {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-bottom: 8px;
-}
-.draft-result .draft-title {
-  font-weight: 600;
-  font-size: 12px;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  color: var(--ink);
-}
-.draft-result .draft-meta {
-  font-size: 11px;
-  color: var(--muted);
-  margin-left: auto;
-}
-.draft-result textarea {
-  min-height: 120px;
-  margin-bottom: 8px;
-}
-.draft-result .draft-actions {
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-.draft-result button {
-  padding: 6px 12px;
-  font-size: 12px;
-}
-#draft-copy {
-  background: var(--accent);
-  color: var(--bg);
-}
-#draft-redraft, #draft-hide {
-  background: var(--pane);
-  color: var(--ink);
-  border: 1px solid var(--border);
-}

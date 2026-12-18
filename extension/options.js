@@ -1,7 +1,5 @@
 // BriefCase options page logic.
 
-const DEFAULT_SIDECAR_URL = "http://127.0.0.1:8989";
-
 const $url = document.getElementById("sidecarUrl");
 const $token = document.getElementById("authToken");
 const $save = document.getElementById("save");
@@ -16,12 +14,9 @@ function setStatus(text, kind) {
 }
 
 async function load() {
-  const { sidecarUrl, authToken } = await chrome.storage.sync.get([
-    "sidecarUrl",
-    "authToken",
-  ]);
-  $url.value = sidecarUrl || DEFAULT_SIDECAR_URL;
-  $token.value = authToken || "";
+  const { url, token } = await getSidecarConfig();
+  $url.value = url;
+  $token.value = token;
 
   await initThemeSelector();
 }
@@ -33,13 +28,22 @@ async function save() {
     setStatus("Auth token is required.", "err");
     return;
   }
-  await chrome.storage.sync.set({ sidecarUrl, authToken });
+  try {
+    await saveSidecarConfig({ sidecarUrl, authToken });
+  } catch (err) {
+    setStatus(err.message, "err");
+    return;
+  }
   setStatus("Saved.", "ok");
 }
 
 async function testConnection() {
   setStatus("Testing...", "info");
   const sidecarUrl = $url.value.trim() || DEFAULT_SIDECAR_URL;
+  if (!isLoopbackSidecarUrl(sidecarUrl)) {
+    setStatus("Sidecar URL must be a loopback address (127.0.0.1 / localhost).", "err");
+    return;
+  }
   try {
     const r = await fetch(`${sidecarUrl}/health`);
     if (!r.ok) {

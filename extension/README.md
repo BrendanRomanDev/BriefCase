@@ -91,7 +91,7 @@ before sending and can add context.
 - **Additional context** — optional free-form notes beneath a
   `---- additional context ----` divider. Stored separately in
   `metadata.user_context` so Kit can surface it distinctly.
-- **Send** (⌘↩), **Draft now** (⌘D), or **Clear** to reset the form.
+- **Send** (⌘↩) or **Clear** to reset the form.
 
 The panel persists across tab switches — your half-filled compose form stays
 put until you send it or clear it.
@@ -170,10 +170,16 @@ extension/
 - **Manifest V3.** Service worker, no persistent background page. The worker goes to
   sleep between events — context menus are rebuilt in `chrome.runtime.onStartup` and
   `onInstalled` so they always exist.
-- **Storage**: `chrome.storage.sync` for the sidecar URL and token. Syncs across
-  Chrome instances (fine for single-user-per-device setups).
+- **Storage**: `chrome.storage.local` for the sidecar URL and token (device-only, never
+  syncs to the Google account). `config.js` migrates values from `chrome.storage.sync`
+  (pre-0.15.0) on first read. The UI theme stays in `chrome.storage.sync`.
 - **Permissions**: `contextMenus`, `storage`, `notifications`, `activeTab`,
-  `scripting`. `host_permissions` is scoped to `http://127.0.0.1:8989/*` so Chrome
-  allows the fetch without CORS drama.
-- **Security posture**: Token auth + localhost-only server. Don't open the sidecar to
-  the network. Don't share the token.
+  `scripting`, `clipboardRead`, `sidePanel`, `favicon`. `host_permissions` is scoped
+  to `http://127.0.0.1:8989/*` so Chrome allows the fetch without CORS drama.
+- **Security posture**: Token auth + localhost-only server. The sidecar URL is
+  validated as loopback-only (`config.js`, `isLoopbackSidecarUrl`). Favicons come
+  from Chrome's local `_favicon` cache, not a remote service. The extension makes no
+  requests beyond `127.0.0.1`. Don't open the sidecar to the network. Don't share the token.
+- **IT review copy**: a shell-only copy of this folder (no sidecar) lives at
+  `thriveworks/thriveworks-extension` (private) under `briefcase/`, for the Chrome
+  extension lockdown approval. Re-sync it when this folder changes.

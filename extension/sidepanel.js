@@ -68,13 +68,6 @@ const $attachParent = document.getElementById("attach-parent");
 const $sectionIdentity = document.getElementById("section-identity");
 const $sectionDispatch = document.getElementById("section-dispatch");
 
-const $draftNow = document.getElementById("draft-now");
-const $draftResult = document.getElementById("draft-result");
-const $draftText = document.getElementById("draft-text");
-const $draftMeta = document.getElementById("draft-meta");
-const $draftCopy = document.getElementById("draft-copy");
-const $draftRedraft = document.getElementById("draft-redraft");
-const $draftHide = document.getElementById("draft-hide");
 
 let pending = null;
 let urlAutoFilledFromClipboard = false;
@@ -124,11 +117,13 @@ async function readClipboardUrl() {
 function faviconUrlFor(pageUrl) {
   if (!pageUrl) return "";
   try {
-    const { origin } = new URL(pageUrl);
-    // Chrome's built-in favicon service requires the "favicon" permission for
-    // chrome-extension://...?pageUrl=... usage; use Google's S2 favicon as a
-    // permission-free fallback. Good enough for the one-liner header.
-    return `https://www.google.com/s2/favicons?domain=${encodeURIComponent(origin)}&sz=32`;
+    new URL(pageUrl); // validate
+    // Chrome's local favicon cache (requires the "favicon" permission). No
+    // network request: the icon comes from the browser's own cache.
+    const faviconUrl = new URL(chrome.runtime.getURL("/_favicon/"));
+    faviconUrl.searchParams.set("pageUrl", pageUrl);
+    faviconUrl.searchParams.set("size", "32");
+    return faviconUrl.toString();
   } catch (_e) {
     return "";
   }
@@ -352,7 +347,6 @@ function resetForm() {
   syncPersonVisibility();
   syncAttachInheritance();
   refreshUrlHint();
-  hideDraft();
   setStatus("", "hint");
 }
 
@@ -386,69 +380,6 @@ function send() {
       setStatus(`Queued as #${resp.data.triage_item_id}.`, "ok");
     }, 400);
   });
-}
-
-// ---- Draft now ----
-
-function draftNow() {
-  const captured = $content.value.trim();
-  if (!captured) {
-    setStatus("Nothing to draft from - the captured content is empty.", "err");
-    return;
-  }
-  const context = $context.value.trim();
-
-  $draftNow.disabled = true;
-  $send.disabled = true;
-  setStatus("Drafting via claude -p... (5-15s)", "hint");
-
-  chrome.runtime.sendMessage(
-    {
-      type: "DRAFT_REPLY",
-      payload: {
-        content: captured,
-        context: context || null,
-        tone: "informal",
-        mode: "reply",
-        destination: "google-chat",
-      },
-    },
-    (resp) => {
-      $draftNow.disabled = false;
-      $send.disabled = false;
-      if (!resp) {
-        setStatus("No response from service worker.", "err");
-        return;
-      }
-      if (!resp.ok) {
-        setStatus(resp.error || "Draft failed.", "err");
-        return;
-      }
-      const { draft, elapsed_ms } = resp.data;
-      $draftText.value = draft;
-      $draftMeta.textContent = `${(elapsed_ms / 1000).toFixed(1)}s · ${draft.length} chars`;
-      $draftResult.hidden = false;
-      setStatus("", "hint");
-      $draftText.focus();
-      $draftText.select();
-    }
-  );
-}
-
-async function copyDraftToClipboard() {
-  const text = $draftText.value;
-  if (!text) return;
-  try {
-    await navigator.clipboard.writeText(text);
-    setStatus("Draft copied to clipboard.", "ok");
-  } catch (err) {
-    setStatus(`Couldn't copy: ${err.message || err}`, "err");
-  }
-}
-
-function hideDraft() {
-  $draftResult.hidden = true;
-  $draftText.value = "";
 }
 
 // ---- Health widget ----
@@ -488,13 +419,6 @@ $clear.addEventListener("click", () => {
   resetForm();
   $content.focus();
 });
-$draftNow.addEventListener("click", draftNow);
-$draftCopy.addEventListener("click", copyDraftToClipboard);
-$draftRedraft.addEventListener("click", () => {
-  hideDraft();
-  draftNow();
-});
-$draftHide.addEventListener("click", hideDraft);
 
 $sourceUrl.addEventListener("input", () => {
   urlAutoFilledFromClipboard = false;
@@ -523,9 +447,6 @@ document.addEventListener("keydown", (e) => {
   if (isCmd && e.key === "Enter") {
     e.preventDefault();
     send();
-  } else if (isCmd && (e.key === "d" || e.key === "D")) {
-    e.preventDefault();
-    draftNow();
   } else if (e.key === "Escape") {
     // In a popup window, Esc closed it. In a persistent panel we just blur
     // focus — there's no panel to close, and chrome.sidePanel.close() isn't

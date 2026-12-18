@@ -13,7 +13,7 @@
 // selection-fetch chain and stash the result in chrome.storage.session for
 // the panel to pick up on hydrate.
 
-const DEFAULT_SIDECAR_URL = "http://127.0.0.1:8989";
+importScripts("config.js"); // DEFAULT_SIDECAR_URL, getSidecarConfig
 
 const MENU_SEND = "briefcase-send";
 
@@ -190,17 +190,6 @@ async function stashPendingCapture({ selectionText, linkUrl, frameUrl, pageUrl, 
 
 // ---- Sidecar HTTP ----
 
-async function getSidecarConfig() {
-  const { sidecarUrl, authToken } = await chrome.storage.sync.get([
-    "sidecarUrl",
-    "authToken",
-  ]);
-  return {
-    url: sidecarUrl || DEFAULT_SIDECAR_URL,
-    token: authToken || "",
-  };
-}
-
 async function postClip(clip) {
   const { url, token } = await getSidecarConfig();
   if (!token) {
@@ -227,30 +216,6 @@ async function postClip(clip) {
     );
   }
 
-  return response.json();
-}
-
-async function postDraft(payload) {
-  const { url, token } = await getSidecarConfig();
-  if (!token) {
-    throw new Error(
-      "Auth token not configured. Open the BriefCase extension options and paste your token."
-    );
-  }
-  const response = await fetch(`${url}/draft`, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      "X-BriefCase-Token": token,
-    },
-    body: JSON.stringify(payload),
-  });
-  if (!response.ok) {
-    const detail = await response.text().catch(() => "");
-    throw new Error(
-      `Sidecar /draft returned ${response.status}${detail ? ` - ${detail}` : ""}`
-    );
-  }
   return response.json();
 }
 
@@ -320,19 +285,6 @@ chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
         sendResponse({ ok: true, data });
       } catch (err) {
         console.warn("BriefCase: list pending triage failed", err);
-        sendResponse({ ok: false, error: String(err.message || err) });
-      }
-    })();
-    return true;
-  }
-
-  if (msg?.type === "DRAFT_REPLY") {
-    (async () => {
-      try {
-        const result = await postDraft(msg.payload);
-        sendResponse({ ok: true, data: result });
-      } catch (err) {
-        console.error("BriefCase: draft failed", err);
         sendResponse({ ok: false, error: String(err.message || err) });
       }
     })();

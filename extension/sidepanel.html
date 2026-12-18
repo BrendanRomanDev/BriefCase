@@ -92,7 +92,7 @@
     </div>
     <div class="conditional-block" id="meeting-block">
       <label for="meeting-attendees" class="field-label">Attendees (comma-separated emails)</label>
-      <input type="text" id="meeting-attendees" placeholder="e.g. dave.shapiro@thriveworks.com, soham.trivedi@thriveworks.com" autocomplete="off" spellcheck="false" />
+      <input type="text" id="meeting-attendees" placeholder="e.g. first.last@thriveworks.com, another.person@thriveworks.com" autocomplete="off" spellcheck="false" />
     </div>
   </div>
 
@@ -125,24 +125,11 @@
     <textarea id="context" placeholder="Why are you capturing this? What's the ask? What's the deadline? Which initiative does it relate to?"></textarea>
   </div>
 
-  <div id="draft-result" class="draft-result" hidden>
-    <div class="draft-header">
-      <span class="draft-title">Drafted reply</span>
-      <span id="draft-meta" class="draft-meta"></span>
-    </div>
-    <textarea id="draft-text" spellcheck="false"></textarea>
-    <div class="draft-actions">
-      <button id="draft-copy">Copy to clipboard</button>
-      <button id="draft-redraft">Re-draft</button>
-      <button id="draft-hide">Hide</button>
-    </div>
-  </div>
   </main>
 
   <footer class="sticky-footer">
     <div class="row">
       <button id="send">Send (⌘↩)</button>
-      <button id="draft-now" title="Draft a reply in your voice via the sidecar (uses claude -p, ~5-10s)">Draft now (⌘D)</button>
       <button id="clear">Clear</button>
       <span id="status" class="status hint"></span>
     </div>
