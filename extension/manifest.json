@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "BriefCase",
   "version": "0.15.0",
-  "description": "Capture selected text and send it to BriefCase's triage queue via a side panel. Override the source URL (e.g. paste a specific Google Chat message link), add extra context, and send.",
+  "description": "Capture selected text, a page or a link into a task queue running on your own computer (127.0.0.1).",
   "permissions": [
     "contextMenus",
     "storage",
